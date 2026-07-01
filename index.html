@@ -1,0 +1,1039 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="shortcut icon" href="coding.png" type="image/x-icon">
+
+  <!-- Primary SEO -->
+  <title>Devconvert — Free Bash, Zsh, PowerShell & CMD Command Converter</title>
+  <meta name="description" content="Instantly convert shell commands between Bash, Zsh, PowerShell, and CMD. Paste mkdir/touch commands or folder trees and get working, correct syntax for any terminal — free, no signup." />
+  <link rel="canonical" href="https://dev-convert-six.vercel.app/" />
+
+  <!-- Open Graph / social sharing -->
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Devconvert — Free Bash, Zsh, PowerShell & CMD Command Converter" />
+  <meta property="og:description" content="Instantly convert shell commands between Bash, Zsh, PowerShell, and CMD. Paste commands or folder trees and get working syntax for any terminal." />
+  <meta property="og:url" content="https://dev-convert-six.vercel.app/" />
+  <meta property="og:image" content="https://dev-convert-six.vercel.app/coding.png" />
+  <meta property="og:site_name" content="Devconvert" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Devconvert — Free Bash, Zsh, PowerShell & CMD Command Converter" />
+  <meta name="twitter:description" content="Instantly convert shell commands between Bash, Zsh, PowerShell, and CMD." />
+  <meta name="twitter:image" content="https://dev-convert-six.vercel.app/coding.png" />
+
+  <!-- Structured data -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "Devconvert",
+    "url": "https://dev-convert-six.vercel.app/",
+    "description": "Free online tool to convert shell commands and folder structures between Bash, Zsh, PowerShell, and CMD.",
+    "applicationCategory": "DeveloperApplication",
+    "operatingSystem": "Any",
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    }
+  }
+  </script>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,500;0,700;1,400&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            surface: '#0e0e0e',
+            'surface-low': '#131313',
+            'surface-mid': '#1a1919',
+            'surface-high': '#222222',
+            'surface-bright': '#2c2c2c',
+            'surface-highest': '#383838',
+            'on-surface': '#e8e5e4',
+            'on-surface-variant': '#acabaa',
+            'outline-variant': '#484848',
+            primary: '#9093ff',
+            secondary: '#ddb7ff',
+            tertiary: '#89f0c0',
+            'tertiary-container': '#1a3329',
+            'on-tertiary': '#002116',
+            error: '#ff6b6b',
+            'error-container': '#3b1212',
+            'on-error': '#ffd7d7',
+          },
+          fontFamily: {
+            mono: ['JetBrains Mono', 'monospace'],
+            sans: ['Inter', 'sans-serif'],
+          },
+        }
+      }
+    }
+  </script>
+  <style>
+    :root { --primary: #9093ff; --secondary: #ddb7ff; }
+    * { box-sizing: border-box; }
+    body { background-color: #0e0e0e; color: #e8e5e4; font-family: 'Inter', sans-serif; }
+
+    .gradient-text { background: linear-gradient(135deg, var(--primary), var(--secondary)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+    .gradient-bg { background: linear-gradient(135deg, var(--primary), var(--secondary)); }
+
+    .btn-primary { background: linear-gradient(135deg, #9093ff, #ddb7ff); color: #0e0e0e; font-weight: 600; border: none; transition: opacity 0.2s, transform 0.15s; }
+    .btn-primary:hover { opacity: 0.88; transform: translateY(-1px); }
+    .btn-primary:active { transform: translateY(0); }
+    .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+    .tab-active { position: relative; color: #e8e5e4; }
+    .tab-active::after { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px; background: linear-gradient(90deg, var(--primary), var(--secondary)); }
+
+    .glass { background: rgba(34,34,34,0.82); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); }
+
+    .toggle-track { width: 40px; height: 22px; border-radius: 9999px; background: #383838; transition: background 0.2s; position: relative; cursor: pointer; }
+    .toggle-track.on { background: linear-gradient(135deg, #9093ff, #ddb7ff); }
+    .toggle-thumb { position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 9999px; background: #e8e5e4; transition: transform 0.2s; }
+    .toggle-track.on .toggle-thumb { transform: translateX(18px); }
+
+    .hl-cmd    { color: #9093ff; }
+    .hl-flag   { color: #acabaa; }
+    .hl-path   { color: #89f0c0; }
+    .hl-str    { color: #ddb7ff; }
+    .hl-kw     { color: #ff9d6b; }
+    .hl-comment{ color: #555; font-style: italic; }
+    .hl-num    { color: #454545; user-select: none; margin-right: 1.2rem; display: inline-block; min-width: 1.8rem; text-align: right; font-size: 0.7rem; }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #383838; border-radius: 3px; }
+
+    #input-area { font-family: 'JetBrains Mono', monospace; font-size: 0.83rem; resize: none; background: transparent; color: #acabaa; width: 100%; height: 200px; outline: none; line-height: 1.75; }
+    #input-area::placeholder { color: #353535; }
+
+    .output-line { display: flex; align-items: baseline; line-height: 1.85; }
+    .floating-shadow { box-shadow: 0px 24px 48px rgba(0,0,0,0.4); }
+
+    .chip { font-family: 'JetBrains Mono', monospace; font-size: 0.62rem; font-weight: 700; letter-spacing: 0.05em; padding: 2px 10px; border-radius: 9999px; }
+
+    .status-dot { width: 7px; height: 7px; border-radius: 9999px; background: var(--primary); animation: pulse 2s infinite; }
+    @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+    .section-reveal { opacity: 0; transform: translateY(16px); transition: opacity 0.5s ease, transform 0.5s ease; }
+    .section-reveal.visible { opacity: 1; transform: translateY(0); }
+
+    @keyframes shimmer { 0%{background-position:-400px 0} 100%{background-position:400px 0} }
+    .shimmer { background: linear-gradient(90deg,#1a1919 25%,#222 50%,#1a1919 75%); background-size: 400px 100%; animation: shimmer 1.2s infinite linear; }
+
+    @keyframes copyFlash { 0%{background:rgba(144,147,255,0.12)} 100%{background:transparent} }
+    .copy-flash { animation: copyFlash 0.6s ease; }
+
+    @keyframes shake { 0%,100%{transform:translateX(0)} 20%,60%{transform:translateX(-4px)} 40%,80%{transform:translateX(4px)} }
+    .shake { animation: shake 0.3s ease; }
+
+    @keyframes fadeIn { from{opacity:0;transform:translateY(6px)} to{opacity:1;transform:translateY(0)} }
+    .fade-in { animation: fadeIn 0.3s ease forwards; }
+
+    .transform-card { transition: transform 0.2s ease, box-shadow 0.2s ease; }
+    .transform-card:hover { transform: translateY(-2px); box-shadow: 0 12px 32px rgba(0,0,0,0.35); }
+
+    select { appearance: none; -webkit-appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23acabaa' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+      background-repeat: no-repeat; background-position: right 12px center; padding-right: 32px !important; }
+
+    .badge-detected { font-size: 0.62rem; font-family: 'JetBrains Mono', monospace; padding: 2px 8px; border-radius: 4px; font-weight: 600; letter-spacing: 0.04em; }
+    .badge-bash     { background: rgba(144,147,255,0.15); color: #9093ff; }
+    .badge-tree     { background: rgba(137,240,192,0.15); color: #89f0c0; }
+    .badge-mixed    { background: rgba(221,183,255,0.15); color: #ddb7ff; }
+    .badge-powershell{ background: rgba(255,157,107,0.15); color: #ff9d6b; }
+    .badge-cmd      { background: rgba(255,107,107,0.15); color: #ff6b6b; }
+    .badge-unknown  { background: rgba(172,171,170,0.15); color: #acabaa; }
+
+    .success-banner { background: rgba(137,240,192,0.08); border: 1px solid rgba(137,240,192,0.2); }
+    .nav-link { position: relative; transition: color 0.2s; }
+    .nav-link::after { content: ''; position: absolute; bottom: -2px; left: 0; right: 0; height: 1px; background: linear-gradient(90deg, var(--primary), var(--secondary)); transform: scaleX(0); transition: transform 0.2s; }
+    .nav-link:hover::after { transform: scaleX(1); }
+    .nav-link.active::after { transform: scaleX(1); }
+  </style>
+</head>
+<body class="min-h-screen bg-surface">
+
+  <!-- NAV -->
+  <nav class="border-b sticky top-0 z-50 bg-surface" style="border-color:rgba(72,72,72,0.2)">
+    <div class="max-w-5xl mx-auto px-6 py-4 flex items-center justify-between">
+      <div class="flex items-center gap-8">
+        <a href="index.html" class="font-mono font-bold text-lg tracking-tight gradient-text">Devconvert</a>
+        <div class="hidden md:flex items-center gap-6 text-sm text-on-surface-variant">
+          <a href="index.html"       class="nav-link active hover:text-on-surface">Home</a>
+          <a href="blog.html"        class="nav-link hover:text-on-surface">Blog</a>
+          <a href="about.html"       class="nav-link hover:text-on-surface">About</a>
+          <a href="contact.html"     class="nav-link hover:text-on-surface">Contact</a>
+        </div>
+      </div>
+      <button class="text-sm text-on-surface-variant hover:text-on-surface transition-colors font-medium">Sign In</button>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <section class="max-w-5xl mx-auto px-6 pt-14 pb-10">
+    <h1 class="font-bold text-5xl md:text-6xl tracking-tight text-on-surface leading-none mb-4">
+      Convert dev commands<br>for any terminal <span class="gradient-text">instantly</span>
+    </h1>
+    <p class="text-on-surface-variant text-base max-w-xl leading-relaxed">
+      Stop googling syntax differences. Paste your directory structures, Bash scripts, or Windows commands and get the equivalent for any shell.
+    </p>
+  </section>
+
+  <!-- MAIN CONVERTER -->
+  <section id="converter" class="max-w-5xl mx-auto px-6 pb-16">
+    <div class="grid md:grid-cols-[1fr_320px] gap-4">
+
+      <!-- LEFT -->
+      <div class="flex flex-col gap-3">
+        <div id="input-card" class="bg-surface-low rounded-lg overflow-hidden" style="box-shadow:0 4px 24px rgba(0,0,0,0.3)">
+          <div class="flex items-center justify-between px-4 py-2.5 border-b" style="border-color:rgba(72,72,72,0.2)">
+            <div class="flex items-center gap-2">
+              <svg width="13" height="13" viewBox="0 0 13 13" fill="none"><path d="M1.5 3.5L5.5 6.5L1.5 9.5" stroke="#9093ff" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M7 9.5H11.5" stroke="#acabaa" stroke-width="1.4" stroke-linecap="round"/></svg>
+              <span class="font-mono text-xs text-on-surface-variant tracking-widest">INPUT_TERMINAL</span>
+            </div>
+            <div id="live-badge" class="badge-detected badge-unknown hidden">unknown</div>
+          </div>
+          <div class="p-4">
+            <textarea id="input-area" spellcheck="false" autocomplete="off"
+              placeholder="Paste your folder structure or commands here ...&#10;&#10;e.g.&#10;mkdir -p src/components&#10;touch src/index.ts&#10;&#10;— or a tree —&#10;my-app/&#10;  src/&#10;    App.js&#10;  public/"></textarea>
+          </div>
+        </div>
+
+        <!-- Target + Convert -->
+        <div class="bg-surface-low rounded-lg px-4 py-3 flex items-center justify-between gap-4" style="box-shadow:0 4px 24px rgba(0,0,0,0.3)">
+          <div class="flex items-center gap-3">
+            <span class="text-on-surface-variant text-sm font-medium">Target:</span>
+            <select id="target-select" class="bg-surface-mid text-on-surface text-sm font-mono rounded-md px-3 py-1.5 border-0 cursor-pointer focus:outline-none">
+              <option value="powershell">PowerShell</option>
+              <option value="cmd">CMD</option>
+              <option value="bash">Bash</option>
+              <option value="zsh">zsh</option>
+            </select>
+          </div>
+          <button id="convert-btn" class="btn-primary px-6 py-2 rounded-md text-sm font-semibold flex items-center gap-2">
+            <span id="btn-label">Convert</span>
+            <svg id="btn-icon" width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 7h10M8.5 3.5L12 7l-3.5 3.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <svg id="btn-spinner" class="hidden animate-spin" width="14" height="14" viewBox="0 0 14 14" fill="none"><circle cx="7" cy="7" r="5.5" stroke="currentColor" stroke-width="1.7" stroke-dasharray="20 14" stroke-linecap="round"/></svg>
+          </button>
+        </div>
+
+        <!-- Status messages -->
+        <div id="error-msg" class="hidden bg-error-container text-on-error text-sm font-mono px-4 py-2.5 rounded-md flex items-center gap-2 fade-in">
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><circle cx="7" cy="7" r="6" stroke="#ff6b6b" stroke-width="1.4"/><path d="M7 4v3.5" stroke="#ff6b6b" stroke-width="1.4" stroke-linecap="round"/><circle cx="7" cy="10" r="0.8" fill="#ff6b6b"/></svg>
+          <span id="error-text"></span>
+        </div>
+        <div id="success-msg" class="hidden success-banner text-tertiary text-sm font-mono px-4 py-2.5 rounded-md flex items-center gap-2 fade-in">
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><circle cx="7" cy="7" r="6" stroke="#89f0c0" stroke-width="1.4"/><path d="M4.5 7l2 2 3-3" stroke="#89f0c0" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span id="success-text"></span>
+        </div>
+      </div>
+
+      <!-- RIGHT: Settings -->
+      <div class="flex flex-col gap-3">
+        <div class="bg-surface-low rounded-lg p-4" style="box-shadow:0 4px 24px rgba(0,0,0,0.3)">
+          <p class="font-mono text-xs text-on-surface-variant tracking-widest mb-4">SETTINGS &amp; META</p>
+
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <p class="text-sm text-on-surface font-medium">Auto-detect input type</p>
+              <p class="text-xs text-on-surface-variant mt-0.5">Identifies shell type automatically</p>
+            </div>
+            <div class="toggle-track on" id="toggle-autodetect" onclick="toggleSetting('autodetect')"><div class="toggle-thumb"></div></div>
+          </div>
+
+          <div class="flex items-center justify-between mb-5">
+            <div>
+              <p class="text-sm text-on-surface font-medium">Explain commands</p>
+              <p class="text-xs text-on-surface-variant mt-0.5">Adds comments to output</p>
+            </div>
+            <div class="toggle-track" id="toggle-explain" onclick="toggleSetting('explain')"><div class="toggle-thumb"></div></div>
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs text-on-surface-variant font-medium">Analysis Status</span>
+              <span id="status-chip" class="chip bg-tertiary-container text-tertiary">Ready</span>
+            </div>
+            <div class="bg-surface rounded-md px-3 py-2.5 flex items-center gap-2">
+              <div class="status-dot"></div>
+              <span class="font-mono text-xs text-on-surface-variant">Detected: <span id="format-value" class="text-primary">–</span></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="rounded-lg p-4 glass" style="border:1px solid rgba(144,147,255,0.12)">
+          <p class="gradient-text font-semibold text-sm mb-2">Pro Tip</p>
+          <p class="text-xs text-on-surface-variant leading-relaxed">
+            Paste raw directory listings, tree structures, or mixed AI output. Devconvert figures out what you meant automatically — even messy or partial input works.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- OUTPUT PREVIEW -->
+  <section id="output-section" class="max-w-5xl mx-auto px-6 pb-20 section-reveal">
+    <div class="flex items-center justify-between mb-4">
+      <h2 class="font-semibold text-lg text-on-surface">Output Preview</h2>
+      <div class="flex items-center gap-2">
+        <span id="ops-count" class="font-mono text-xs text-on-surface-variant"></span>
+        <div id="copy-all-btn" class="flex items-center gap-1.5 text-xs text-on-surface-variant hover:text-on-surface cursor-pointer transition-colors px-3 py-1.5 rounded-md hover:bg-surface-high" onclick="copyAll()">
+          <svg width="13" height="13" viewBox="0 0 13 13" fill="none"><rect x="4" y="4" width="7.5" height="8.5" rx="1.2" stroke="currentColor" stroke-width="1.3"/><path d="M2 9V2a1 1 0 011-1h6" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+          <span id="copy-all-label">Copy all</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="flex gap-0 mb-0 border-b" style="border-color:rgba(72,72,72,0.25)">
+      <button class="tab-btn tab-active text-sm font-medium px-4 py-2.5 transition-colors" data-tab="powershell" onclick="switchTab('powershell')">PowerShell</button>
+      <button class="tab-btn text-sm font-medium px-4 py-2.5 text-on-surface-variant hover:text-on-surface transition-colors" data-tab="bash" onclick="switchTab('bash')">Bash</button>
+      <button class="tab-btn text-sm font-medium px-4 py-2.5 text-on-surface-variant hover:text-on-surface transition-colors" data-tab="zsh" onclick="switchTab('zsh')">zsh</button>
+      <button class="tab-btn text-sm font-medium px-4 py-2.5 text-on-surface-variant hover:text-on-surface transition-colors" data-tab="cmd" onclick="switchTab('cmd')">CMD</button>
+    </div>
+
+    <div id="output-block" class="bg-surface-low rounded-b-lg rounded-tr-lg overflow-hidden floating-shadow">
+      <div id="output-loading" class="hidden p-6 space-y-3">
+        <div class="shimmer h-4 w-3/4 rounded"></div>
+        <div class="shimmer h-4 w-1/2 rounded"></div>
+        <div class="shimmer h-4 w-5/6 rounded"></div>
+      </div>
+      <div id="output-code" class="p-5 font-mono text-sm leading-relaxed overflow-x-auto min-h-[120px]">
+        <div class="flex items-center gap-2 text-on-surface-variant opacity-30 mt-2">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M2 4h12M2 8h8M2 12h5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+          <span class="text-xs">Convert commands above to see output here</span>
+        </div>
+      </div>
+    </div>
+
+    <div id="explain-block" class="hidden mt-3 bg-surface-low rounded-lg p-4 border" style="border-color:rgba(144,147,255,0.1)">
+      <p class="font-mono text-xs text-on-surface-variant tracking-widest mb-3">COMMAND EXPLANATION</p>
+      <div id="explain-content" class="text-sm text-on-surface-variant leading-relaxed space-y-2"></div>
+    </div>
+  </section>
+
+  <!-- TRANSFORMATIONS -->
+  <section id="transforms" class="max-w-5xl mx-auto px-6 pb-20 section-reveal">
+    <h2 class="font-semibold text-xl text-on-surface text-center mb-10">Transformations</h2>
+    <div class="grid md:grid-cols-2 gap-4" id="transform-cards"></div>
+  </section>
+
+  <!-- ABOUT / KEYWORD-RICH INTRO TEXT -->
+  <section class="max-w-5xl mx-auto px-6 pb-16 section-reveal">
+    <div class="bg-surface-low rounded-lg p-6 md:p-8">
+      <h2 class="font-semibold text-xl text-on-surface mb-3">What is Devconvert?</h2>
+      <p class="text-on-surface-variant text-sm leading-relaxed mb-3">
+        Devconvert is a free online <strong>shell command converter</strong> that translates commands between
+        <strong>Bash</strong>, <strong>Zsh</strong>, <strong>PowerShell</strong>, and <strong>CMD</strong>. If you've
+        ever copied a <code class="font-mono text-primary">mkdir -p</code> command from a Linux tutorial into a
+        Windows terminal and watched it fail, this tool exists for exactly that problem.
+      </p>
+      <p class="text-on-surface-variant text-sm leading-relaxed">
+        Paste raw commands, multi-line scripts, or even a folder tree copied from documentation or an AI assistant.
+        Devconvert automatically detects the format and generates correct, ready-to-run syntax for whichever shell
+        you target — no manual lookup required.
+      </p>
+    </div>
+  </section>
+
+  <!-- FAQ (crawlable text + FAQ schema) -->
+  <section class="max-w-5xl mx-auto px-6 pb-20 section-reveal">
+    <h2 class="font-semibold text-xl text-on-surface mb-6">Frequently Asked Questions</h2>
+    <div class="space-y-4">
+      <div class="bg-surface-low rounded-lg p-5">
+        <h3 class="text-sm font-semibold text-on-surface mb-1.5">How do I convert a Bash command to PowerShell?</h3>
+        <p class="text-sm text-on-surface-variant leading-relaxed">Paste your Bash command (like <code class="font-mono text-primary">mkdir -p src/components</code>) into the input box above, choose "PowerShell" as the target, and click Convert. Devconvert outputs the equivalent PowerShell cmdlet automatically.</p>
+      </div>
+      <div class="bg-surface-low rounded-lg p-5">
+        <h3 class="text-sm font-semibold text-on-surface mb-1.5">Why doesn't touch work in PowerShell or CMD?</h3>
+        <p class="text-sm text-on-surface-variant leading-relaxed"><code class="font-mono text-primary">touch</code> is a Unix/Linux utility with no native Windows equivalent. PowerShell uses <code class="font-mono text-primary">New-Item</code> and CMD uses <code class="font-mono text-primary">type nul &gt;</code> instead — Devconvert handles this translation for you.</p>
+      </div>
+      <div class="bg-surface-low rounded-lg p-5">
+        <h3 class="text-sm font-semibold text-on-surface mb-1.5">Can I convert a folder tree diagram into real commands?</h3>
+        <p class="text-sm text-on-surface-variant leading-relaxed">Yes. Paste a tree structure (with or without box-drawing characters like &#9500;&#9472;&#9472;) and Devconvert reconstructs the full paths, generating the correct <code class="font-mono text-primary">mkdir</code>/<code class="font-mono text-primary">New-Item</code> commands for your target shell.</p>
+      </div>
+      <div class="bg-surface-low rounded-lg p-5">
+        <h3 class="text-sm font-semibold text-on-surface mb-1.5">Is Devconvert free to use?</h3>
+        <p class="text-sm text-on-surface-variant leading-relaxed">Yes, Devconvert is completely free with no signup required. Read more on our <a href="about.html" class="text-primary hover:underline">About page</a> or check out our <a href="blog.html" class="text-primary hover:underline">blog</a> for shell scripting guides.</p>
+      </div>
+    </div>
+  </section>
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "How do I convert a Bash command to PowerShell?",
+        "acceptedAnswer": { "@type": "Answer", "text": "Paste your Bash command into the input box, choose PowerShell as the target, and click Convert. Devconvert outputs the equivalent PowerShell cmdlet automatically." }
+      },
+      {
+        "@type": "Question",
+        "name": "Why doesn't touch work in PowerShell or CMD?",
+        "acceptedAnswer": { "@type": "Answer", "text": "touch is a Unix/Linux utility with no native Windows equivalent. PowerShell uses New-Item and CMD uses type nul instead. Devconvert handles this translation automatically." }
+      },
+      {
+        "@type": "Question",
+        "name": "Can I convert a folder tree diagram into real commands?",
+        "acceptedAnswer": { "@type": "Answer", "text": "Yes. Paste a tree structure and Devconvert reconstructs the full paths, generating correct commands for your target shell." }
+      },
+      {
+        "@type": "Question",
+        "name": "Is Devconvert free to use?",
+        "acceptedAnswer": { "@type": "Answer", "text": "Yes, Devconvert is completely free with no signup required." }
+      }
+    ]
+  }
+  </script>
+
+  <!-- FOOTER -->
+  <footer class="border-t" style="border-color:rgba(72,72,72,0.2)">
+    <div class="max-w-5xl mx-auto px-6 py-6 flex flex-wrap items-center justify-between gap-4">
+      <div>
+        <p class="font-mono font-bold text-sm gradient-text">Devconvert</p>
+        <p class="text-xs text-on-surface-variant mt-1">© 2026 Devconvert. Built for developers.</p>
+      </div>
+      <div class="flex flex-wrap gap-5 text-xs text-on-surface-variant">
+        <a href="privacy.html"  class="hover:text-on-surface transition-colors">Privacy Policy</a>
+        <a href="terms.html"    class="hover:text-on-surface transition-colors">Terms &amp; Conditions</a>
+        <a href="contact.html"  class="hover:text-on-surface transition-colors">Contact</a>
+        <a href="about.html"    class="hover:text-on-surface transition-colors">About</a>
+        <a href="blog.html"     class="hover:text-on-surface transition-colors">Blog</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+  // ═══════════════════════════════════════════════════════════════
+  //  STATE
+  // ═══════════════════════════════════════════════════════════════
+  const state = {
+    autodetect: true,
+    explain: false,
+    activeTab: 'powershell',
+    outputs: { powershell: '', bash: '', zsh: '', cmd: '' },
+    lastOps: []
+  };
+
+  // ═══════════════════════════════════════════════════════════════
+  //  detectInputType(input) → 'bash'|'powershell'|'cmd'|'tree'|'mixed'|'unknown'
+  // ═══════════════════════════════════════════════════════════════
+  function detectInputType(input) {
+    if (!input || !input.trim()) return 'unknown';
+    const t = input.trim();
+
+    const hasBashCmds   = /\b(mkdir|touch|rm |cp |mv |ls |cat |chmod |export |source )\b/m.test(t);
+    const hasPSCmds     = /\b(New-Item|Set-Location|Get-\w+|Remove-\w+|-ItemType)\b/m.test(t);
+    const hasCmdCmds    = /\b(if not exist|rd \/|xcopy|robocopy)\b/im.test(t) || /^(md |del |dir |type )/im.test(t);
+
+    // Tree: box-drawing chars OR indented lines without commands OR slash-suffixed dirs
+    const hasBoxChars   = /[│├└─┬]/.test(t);
+    const hasIndentedTree = /^[ \t]{2,}\S/m.test(t) && !hasBashCmds && !hasPSCmds && !hasCmdCmds;
+    const hasSlashDirs  = /^\S[^=\s]*\/\s*$/m.test(t);
+    const isTree        = hasBoxChars || hasIndentedTree || hasSlashDirs;
+
+    if (hasPSCmds)  return 'powershell';
+    if (hasCmdCmds) return 'cmd';
+    if (hasBashCmds && isTree) return 'mixed';
+    if (hasBashCmds) return 'bash';
+    if (isTree)      return 'tree';
+
+    // Last resort: if multiple lines with slashes → probably tree
+    const lines = t.split('\n').filter(l => l.trim());
+    const slashLines = lines.filter(l => l.includes('/'));
+    if (slashLines.length >= 2 && slashLines.length >= lines.length * 0.4) return 'tree';
+
+    return 'unknown';
+  }
+
+  // ═══════════════════════════════════════════════════════════════
+  //  parseBash(input) → Op[]
+  //  Handles: mkdir -p, touch, brace expansion, &&, ;
+  // ═══════════════════════════════════════════════════════════════
+  function parseBash(input) {
+    const ops = [];
+    // Split on newlines first, then on && or ;
+    const rawLines = input.split('\n');
+
+    for (const rawLine of rawLines) {
+      const trimmed = rawLine.trim();
+      if (!trimmed) continue;
+
+      // Skip pure comment lines
+      if (/^[#\/\/]/.test(trimmed)) {
+        ops.push({ op: 'comment', raw: trimmed.replace(/^[#\/]+\s*/, '') });
+        continue;
+      }
+
+      // Split compound commands
+      const parts = trimmed.split(/\s*(?:&&|;;|;)\s*/);
+
+      for (const part of parts) {
+        const p = part.trim();
+        if (!p || /^[#]/.test(p)) continue;
+
+        // ── mkdir with brace expansion: mkdir -p base/{a,b,c}
+        const mkBrace = p.match(/^mkdir(?:\s+-[pPm])*\s+(.*?)\{([^}]+)\}(.*)/);
+        if (mkBrace) {
+          const base   = mkBrace[1].trim();
+          const items  = mkBrace[2].split(',').map(s => s.trim()).filter(Boolean);
+          const suffix = mkBrace[3].trim();
+          for (const item of items) {
+            const fullPath = (base + item + suffix).replace(/\/+/g, '/').replace(/\/$/, '');
+            ops.push({ op: 'mkdir', path: fullPath, raw: p });
+          }
+          continue;
+        }
+
+        // ── mkdir (simple, possibly multiple paths)
+        const mkSimple = p.match(/^mkdir(?:\s+-[pPmsvqo])*\s+(.+)/);
+        if (mkSimple) {
+          const paths = splitPaths(mkSimple[1]);
+          for (const path of paths) {
+            ops.push({ op: 'mkdir', path: normPath(path), raw: p });
+          }
+          continue;
+        }
+
+        // ── touch (one or many files)
+        const touchM = p.match(/^touch\s+(.+)/);
+        if (touchM) {
+          const files = splitPaths(touchM[1]);
+          for (const f of files) {
+            ops.push({ op: 'touch', path: normPath(f), raw: p });
+          }
+          continue;
+        }
+
+        // ── New-Item (PowerShell inside bash? handle gracefully)
+        const niM = p.match(/^New-Item\s+(?:-Path\s+)?["']?([^"'\s]+)["']?\s+(?:-ItemType\s+)?(File|Directory)/i);
+        if (niM) {
+          ops.push({ op: niM[2].toLowerCase() === 'file' ? 'touch' : 'mkdir', path: normPath(niM[1]), raw: p });
+          continue;
+        }
+
+        // ── cd
+        const cdM = p.match(/^cd\s+(.+)/);
+        if (cdM) {
+          ops.push({ op: 'cd', path: cdM[1].trim(), raw: p });
+          continue;
+        }
+
+        // ── echo / export / git / npm — passthrough
+        ops.push({ op: 'passthrough', raw: p });
+      }
+    }
+
+    return ops;
+  }
+
+  // ═══════════════════════════════════════════════════════════════
+  //  parseTree(input) → Op[]
+  //  Handles: box-drawing trees, indented trees, slash-suffixed dirs
+  // ═══════════════════════════════════════════════════════════════
+  function parseTree(input) {
+    const ops = [];
+    const lines = input.split('\n');
+
+    // ── Strategy A: box-drawing chars (│ ├ └ ─)
+    if (/[│├└─]/.test(input)) {
+      return parseBoxTree(lines);
+    }
+
+    // ── Strategy B: indented tree (spaces/tabs as depth)
+    return parseIndentTree(lines);
+  }
+
+  function parseBoxTree(lines) {
+    const ops = [];
+    // Strip box chars to get name + measure depth by leading │ / spaces
+    const itemRe = /^((?:[ \t│])*)[├└](?:──|--)\s*(.+)$/;
+    const stack  = []; // { depth, path }
+
+    for (const line of lines) {
+      const m = line.match(itemRe);
+      if (!m) continue;
+
+      const prefix = m[1];
+      const raw    = m[2].trim();
+      const name   = raw.replace(/\/$/, '');
+
+      // Depth = count of │ and 4-space groups in prefix
+      const depth = Math.floor(prefix.replace(/[^│ \t]/g, '').length / 4) + 1;
+
+      while (stack.length && stack[stack.length - 1].depth >= depth) stack.pop();
+
+      const parentPath = stack.length ? stack[stack.length - 1].path : '';
+      const fullPath   = parentPath ? `${parentPath}/${name}` : name;
+
+      const isDir = raw.endsWith('/') || !name.includes('.');
+      ops.push({ op: isDir ? 'mkdir' : 'touch', path: fullPath, raw: line.trim() });
+      if (isDir) stack.push({ depth, path: fullPath });
+    }
+    return ops;
+  }
+
+  function parseIndentTree(lines) {
+    const ops   = [];
+    const stack = []; // { indent, path }
+
+    for (const line of lines) {
+      if (!line.trim()) continue;
+
+      // Skip lines that look like commands or comments
+      if (/^(mkdir|touch|cd|#|\/\/)/.test(line.trim())) continue;
+
+      // Count leading whitespace
+      const indentMatch = line.match(/^([ \t]*)/);
+      const indentLen   = indentMatch ? indentMatch[1].replace(/\t/g, '    ').length : 0;
+      const raw         = line.trim().replace(/\/$/, '');
+      if (!raw) continue;
+
+      // Pop stack until we find the right parent level
+      while (stack.length && stack[stack.length - 1].indent >= indentLen) stack.pop();
+
+      const parentPath = stack.length ? stack[stack.length - 1].path : '';
+      const fullPath   = parentPath ? `${parentPath}/${raw}` : raw;
+
+      const isDir = line.trim().endsWith('/') || !raw.includes('.');
+      ops.push({ op: isDir ? 'mkdir' : 'touch', path: fullPath, raw: line.trim() });
+      if (isDir) stack.push({ indent: indentLen, path: fullPath });
+    }
+    return ops;
+  }
+
+  // ═══════════════════════════════════════════════════════════════
+  //  parseMixed(input) → Op[]
+  //  Split on blank lines or heuristic boundaries, try both parsers
+  // ═══════════════════════════════════════════════════════════════
+  function parseMixed(input) {
+    const bashOps = parseBash(input);
+    const treeOps = parseTree(input);
+
+    // Deduplicate by path
+    const seen = new Set();
+    const merged = [];
+
+    for (const op of [...bashOps, ...treeOps]) {
+      const key = `${op.op}:${op.path || op.raw}`;
+      if (!seen.has(key)) {
+        seen.add(key);
+        merged.push(op);
+      }
+    }
+
+    return merged;
+  }
+
+  // ═══════════════════════════════════════════════════════════════
+  //  parseInput(input) → { ops, type }  — master router, NEVER throws
+  // ═══════════════════════════════════════════════════════════════
+  function parseInput(input) {
+    try {
+      const type = state.autodetect ? detectInputType(input) : 'bash';
+
+      let ops = [];
+
+      if (type === 'bash' || type === 'powershell' || type === 'cmd') {
+        ops = parseBash(input);
+      } else if (type === 'tree') {
+        ops = parseTree(input);
+      } else if (type === 'mixed') {
+        ops = parseMixed(input);
+      } else {
+        // unknown — try all strategies and pick the one that yields the most ops
+        const a = parseBash(input);
+        const b = parseTree(input);
+        ops = (b.length >= a.length) ? b : a;
+      }
+
+      // Absolute last resort: treat every non-empty line as a passthrough
+      if (ops.length === 0) {
+        const lines = input.trim().split('\n').filter(l => l.trim());
+        ops = lines.map(l => ({ op: 'passthrough', raw: l.trim() }));
+      }
+
+      return { ops, type };
+    } catch (e) {
+      // Never crash
+      const lines = input.trim().split('\n').filter(l => l.trim());
+      return {
+        ops: lines.map(l => ({ op: 'passthrough', raw: l.trim() })),
+        type: 'unknown'
+      };
+    }
+  }
+
+  // ═══════════════════════════════════════════════════════════════
+  //  convertToPowerShell(ops) → string
+  // ═══════════════════════════════════════════════════════════════
+  function convertToPowerShell(ops) {
+    const lines = [];
+    const explain = state.explain;
+
+    for (const op of ops) {
+      if (op.op === 'comment')      { lines.push(`# ${op.raw}`); continue; }
+      if (op.op === 'mkdir') {
+        if (explain) lines.push(`# Create directory: ${op.path}`);
+        lines.push(`New-Item -Path "${op.path}" -ItemType Directory -Force`);
+        continue;
+      }
+      if (op.op === 'touch') {
+        if (explain) lines.push(`# Create file: ${op.path}`);
+        lines.push(`New-Item -Path "${op.path}" -ItemType File -Force`);
+        continue;
+      }
+      if (op.op === 'cd')           { lines.push(`Set-Location "${op.path}"`); continue; }
+      if (op.op === 'passthrough')  { lines.push(op.raw); continue; }
+    }
+
+    if (lines.length) lines.push(`# Generated by Devconvert`);
+    return lines.join('\n');
+  }
+
+  // ═══════════════════════════════════════════════════════════════
+  //  convertToCMD(ops) → string
+  // ═══════════════════════════════════════════════════════════════
+  function convertToCMD(ops) {
+    const lines = [];
+    const explain = state.explain;
+
+    for (const op of ops) {
+      if (op.op === 'comment')     { lines.push(`REM ${op.raw}`); continue; }
+      if (op.op === 'mkdir') {
+        const w = op.path.replace(/\//g, '\\');
+        if (explain) lines.push(`REM Create directory: ${w}`);
+        lines.push(`if not exist "${w}" mkdir "${w}"`);
+        continue;
+      }
+      if (op.op === 'touch') {
+        const w = op.path.replace(/\//g, '\\');
+        if (explain) lines.push(`REM Create file: ${w}`);
+        lines.push(`type nul > "${w}"`);
+        continue;
+      }
+      if (op.op === 'cd')          { lines.push(`cd /d "${op.path.replace(/\//g,'\\')}"` ); continue; }
+      if (op.op === 'passthrough') { lines.push(op.raw); continue; }
+    }
+
+    if (lines.length) lines.push(`REM Generated by Devconvert`);
+    return lines.join('\n');
+  }
+
+  // ═══════════════════════════════════════════════════════════════
+  //  convertToBash(ops) → string
+  // ═══════════════════════════════════════════════════════════════
+  function convertToBash(ops) {
+    const lines = [];
+    const explain = state.explain;
+
+    for (const op of ops) {
+      if (op.op === 'comment')     { lines.push(`# ${op.raw}`); continue; }
+      if (op.op === 'mkdir') {
+        if (explain) lines.push(`# Create directory: ${op.path}`);
+        lines.push(`mkdir -p ${op.path}`);
+        continue;
+      }
+      if (op.op === 'touch') {
+        if (explain) lines.push(`# Create file: ${op.path}`);
+        lines.push(`touch ${op.path}`);
+        continue;
+      }
+      if (op.op === 'cd')          { lines.push(`cd ${op.path}`); continue; }
+      if (op.op === 'passthrough') { lines.push(op.raw); continue; }
+    }
+
+    if (lines.length) lines.push(`# Generated by Devconvert`);
+    return lines.join('\n');
+  }
+
+  // ═══════════════════════════════════════════════════════════════
+  //  convertToZsh(ops) → string  (identical to bash + comment)
+  // ═══════════════════════════════════════════════════════════════
+  function convertToZsh(ops) {
+    return convertToBash(ops).replace('# Generated by Devconvert', '# Generated by Devconvert (zsh)');
+  }
+
+  // ═══════════════════════════════════════════════════════════════
+  //  HELPERS
+  // ═══════════════════════════════════════════════════════════════
+  function normPath(p) {
+    return p.trim().replace(/^["']|["']$/g, '').replace(/\\+/g, '/').replace(/\/+/g, '/').replace(/\/$/, '');
+  }
+
+  function splitPaths(str) {
+    // Split on whitespace but respect quoted strings
+    const result = [];
+    const re = /"([^"]+)"|'([^']+)'|(\S+)/g;
+    let m;
+    while ((m = re.exec(str)) !== null) result.push(m[1] || m[2] || m[3]);
+    return result.filter(Boolean);
+  }
+
+  // ═══════════════════════════════════════════════════════════════
+  //  SYNTAX HIGHLIGHT
+  // ═══════════════════════════════════════════════════════════════
+  function highlightLine(line, shell) {
+    if (!line.trim()) return '&nbsp;';
+
+    function esc(s) { return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+    let s = esc(line);
+
+    if (shell === 'powershell') {
+      s = s.replace(/^(New-Item|Set-Location|Write-Host|Get-\w+|Remove-\w+|ForEach-Object)/g, '<span class="hl-cmd">$1</span>');
+      s = s.replace(/(-Path|-ItemType|-Force|-Recurse|-Name|-Value)/g, '<span class="hl-flag">$1</span>');
+      s = s.replace(/"([^"]+)"/g, '<span class="hl-str">"$1"</span>');
+      s = s.replace(/\b(Directory|File|True|False|Force)\b/g, '<span class="hl-kw">$1</span>');
+      s = s.replace(/^(#.*)$/, '<span class="hl-comment">$1</span>');
+    } else if (shell === 'bash' || shell === 'zsh') {
+      s = s.replace(/^(mkdir|touch|cd|ls|rm|cp|mv|echo|export|source|chmod|chown|git|npm|yarn|pnpm)\b/, '<span class="hl-cmd">$1</span>');
+      s = s.replace(/\s(-p|-r|-f|-v|-n|-e|-rf|-m|-s)\b/g, ' <span class="hl-flag">$1</span>');
+      s = s.replace(/((?:\w+\/)+\w+(?:\.\w+)?)/g, '<span class="hl-path">$1</span>');
+      s = s.replace(/^(#.*)$/, '<span class="hl-comment">$1</span>');
+    } else if (shell === 'cmd') {
+      s = s.replace(/^(if not exist|mkdir|cd \/d|type nul|xcopy|robocopy|del|rd)\b/i, '<span class="hl-cmd">$1</span>');
+      s = s.replace(/"([^"]+)"/g, '<span class="hl-str">"$1"</span>');
+      s = s.replace(/^(REM .*)$/, '<span class="hl-comment">$1</span>');
+    }
+    return s;
+  }
+
+  function renderOutput(code, shell) {
+    const lines = code.split('\n');
+    return lines.map((line, i) =>
+      `<div class="output-line"><span class="hl-num">${i + 1}</span>${highlightLine(line, shell)}</div>`
+    ).join('');
+  }
+
+  // ═══════════════════════════════════════════════════════════════
+  //  MAIN CONVERT HANDLER
+  // ═══════════════════════════════════════════════════════════════
+  async function runConvert() {
+    const raw = document.getElementById('input-area').value;
+    const targetShell = document.getElementById('target-select').value;
+    hideMessages();
+
+    if (!raw.trim()) {
+      showError('Input is empty — paste some commands or a folder tree above.');
+      document.getElementById('input-card').classList.add('shake');
+      setTimeout(() => document.getElementById('input-card').classList.remove('shake'), 400);
+      return;
+    }
+
+    setLoading(true);
+    await sleep(350);
+
+    const { ops, type } = parseInput(raw);
+
+    // Update detected type display
+    updateDetectedFormat(type);
+    document.getElementById('live-badge').className = `badge-detected badge-${type}`;
+    document.getElementById('live-badge').textContent = type;
+    document.getElementById('live-badge').classList.remove('hidden');
+
+    // Generate all outputs
+    state.outputs.powershell = convertToPowerShell(ops);
+    state.outputs.bash       = convertToBash(ops);
+    state.outputs.zsh        = convertToZsh(ops);
+    state.outputs.cmd        = convertToCMD(ops);
+    state.lastOps            = ops;
+
+    setLoading(false);
+
+    // Count meaningful ops
+    const meaningfulOps = ops.filter(o => o.op === 'mkdir' || o.op === 'touch' || o.op === 'cd');
+    document.getElementById('ops-count').textContent = meaningfulOps.length ? `${meaningfulOps.length} operation${meaningfulOps.length !== 1 ? 's' : ''}` : '';
+
+    // Explain block
+    if (state.explain) renderExplanations(ops);
+    else document.getElementById('explain-block').classList.add('hidden');
+
+    // Show success/hint message
+    if (meaningfulOps.length > 0) {
+      showSuccess(`We detected your input as "${type}" and processed ${meaningfulOps.length} operation${meaningfulOps.length !== 1 ? 's' : ''} successfully.`);
+    } else {
+      showSuccess(`Input passed through as-is (type: ${type}). Check your input if you expected conversions.`);
+    }
+
+    // Switch to target tab
+    switchTab(targetShell);
+
+    // Reveal & scroll
+    const outSection = document.getElementById('output-section');
+    outSection.classList.add('visible');
+    outSection.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  // ═══════════════════════════════════════════════════════════════
+  //  UI HELPERS
+  // ═══════════════════════════════════════════════════════════════
+  function setLoading(on) {
+    document.getElementById('output-loading').classList.toggle('hidden', !on);
+    document.getElementById('output-code').classList.toggle('hidden', on);
+    document.getElementById('btn-spinner').classList.toggle('hidden', !on);
+    document.getElementById('btn-icon').classList.toggle('hidden', on);
+    document.getElementById('btn-label').textContent = on ? 'Converting...' : 'Convert';
+    document.getElementById('convert-btn').disabled = on;
+    if (on) document.getElementById('status-chip').textContent = 'Parsing…';
+    else    document.getElementById('status-chip').textContent = 'Ready';
+  }
+
+  function hideMessages() {
+    document.getElementById('error-msg').classList.add('hidden');
+    document.getElementById('success-msg').classList.add('hidden');
+  }
+  function showError(msg) {
+    document.getElementById('error-text').textContent = msg;
+    document.getElementById('error-msg').classList.remove('hidden');
+  }
+  function showSuccess(msg) {
+    document.getElementById('success-text').textContent = msg;
+    document.getElementById('success-msg').classList.remove('hidden');
+  }
+  function updateDetectedFormat(type) {
+    document.getElementById('format-value').textContent = type;
+  }
+  function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+  function toggleSetting(key) {
+    state[key] = !state[key];
+    document.getElementById(`toggle-${key}`).classList.toggle('on', state[key]);
+  }
+
+  function switchTab(shell) {
+    state.activeTab = shell;
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      const active = btn.dataset.tab === shell;
+      btn.classList.toggle('tab-active', active);
+      btn.classList.toggle('text-on-surface', active);
+      btn.classList.toggle('text-on-surface-variant', !active);
+    });
+    const code = state.outputs[shell];
+    if (code) document.getElementById('output-code').innerHTML = renderOutput(code, shell);
+  }
+
+  async function copyAll() {
+    const code = state.outputs[state.activeTab];
+    if (!code) return;
+    await navigator.clipboard.writeText(code);
+    const label = document.getElementById('copy-all-label');
+    label.textContent = 'Copied!';
+    document.getElementById('output-block').classList.add('copy-flash');
+    setTimeout(() => { label.textContent = 'Copy all'; document.getElementById('output-block').classList.remove('copy-flash'); }, 1800);
+  }
+
+  function renderExplanations(ops) {
+    const block   = document.getElementById('explain-block');
+    const content = document.getElementById('explain-content');
+    const items   = ops.filter(o => ['mkdir','touch','cd'].includes(o.op));
+    if (!items.length) { block.classList.add('hidden'); return; }
+    content.innerHTML = items.map(op => {
+      const desc = op.op === 'mkdir' ? `Creates directory <code class="font-mono text-primary text-xs">${op.path}</code> and all parent directories`
+                 : op.op === 'touch' ? `Creates empty file <code class="font-mono text-primary text-xs">${op.path}</code> if it doesn't exist`
+                 : `Changes working directory to <code class="font-mono text-primary text-xs">${op.path}</code>`;
+      return `<div class="flex gap-3 items-start"><span class="font-mono text-xs text-on-surface-variant shrink-0 pt-0.5 w-12">${op.op}</span><span class="text-xs">→ ${desc}</span></div>`;
+    }).join('');
+    block.classList.remove('hidden');
+  }
+
+  // ═══════════════════════════════════════════════════════════════
+  //  LIVE DETECTION on input
+  // ═══════════════════════════════════════════════════════════════
+  document.getElementById('input-area').addEventListener('input', function() {
+    if (!state.autodetect || !this.value.trim()) {
+      document.getElementById('live-badge').classList.add('hidden');
+      updateDetectedFormat('–');
+      return;
+    }
+    const t = detectInputType(this.value);
+    updateDetectedFormat(t);
+    const badge = document.getElementById('live-badge');
+    badge.className = `badge-detected badge-${t}`;
+    badge.textContent = t;
+    badge.classList.remove('hidden');
+  });
+
+  document.getElementById('input-area').addEventListener('keydown', e => {
+    if (e.ctrlKey && e.key === 'Enter') runConvert();
+  });
+  document.getElementById('convert-btn').addEventListener('click', runConvert);
+
+  // ═══════════════════════════════════════════════════════════════
+  //  TRANSFORMATION EXAMPLE CARDS
+  // ═══════════════════════════════════════════════════════════════
+  const EXAMPLES = [
+    {
+      icon: '⇄', title: 'Git Lifecycle', source: 'Generic Bash',
+      input: 'git init && git add .',
+      outputLabel: 'POWERSHELL OUTPUT', output: 'git init; git add .',
+      color: '#9093ff'
+    },
+    {
+      icon: '📁', title: 'Deep Directory', source: 'Posix',
+      input: 'mkdir -p app/api/v1',
+      outputLabel: 'CMD OUTPUT', output: 'if not exist "app\\api\\v1" mkdir "app\\api\\v1"',
+      color: '#ddb7ff'
+    },
+    {
+      icon: '✦', title: 'Multi-File Touch', source: 'Bash',
+      input: 'touch src/index.ts src/app.ts src/utils.ts',
+      outputLabel: 'POWERSHELL OUTPUT',
+      output: 'New-Item -Path "src/index.ts" -ItemType File -Force\nNew-Item -Path "src/app.ts" -ItemType File -Force',
+      color: '#89f0c0'
+    },
+    {
+      icon: '🌲', title: 'Tree → Commands', source: 'Tree Structure',
+      input: '├── src\n│   ├── components\n│   └── utils\n└── public',
+      outputLabel: 'BASH OUTPUT',
+      output: 'mkdir -p src/components\nmkdir -p src/utils\nmkdir -p public',
+      color: '#ff9d6b'
+    },
+  ];
+
+  function buildTransformCards() {
+    document.getElementById('transform-cards').innerHTML = EXAMPLES.map(ex => `
+      <div class="transform-card bg-surface-low rounded-lg p-5 cursor-pointer" onclick="loadExample(${JSON.stringify(ex.input).replace(/"/g,'&quot;')})">
+        <div class="flex items-center gap-3 mb-4">
+          <div class="w-9 h-9 rounded-md flex items-center justify-center text-base" style="background:rgba(144,147,255,0.1)">${ex.icon}</div>
+          <div>
+            <p class="text-sm font-semibold text-on-surface">${ex.title}</p>
+            <p class="text-xs text-on-surface-variant">Source: ${ex.source}</p>
+          </div>
+        </div>
+        <div class="bg-surface rounded-md p-3 mb-3">
+          <p class="font-mono text-xs text-on-surface-variant mb-1.5 tracking-widest">INPUT</p>
+          <code class="font-mono text-xs text-on-surface-variant whitespace-pre">${ex.input}</code>
+        </div>
+        <div class="flex justify-center mb-3">
+          <svg width="16" height="20" viewBox="0 0 16 20" fill="none"><path d="M8 1v14M3 11l5 5 5-5" stroke="#acabaa" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <div class="rounded-md p-3" style="background:rgba(144,147,255,0.05);border-left:2px solid ${ex.color}40">
+          <p class="font-mono text-xs tracking-widest mb-1.5" style="color:${ex.color}">${ex.outputLabel}</p>
+          <code class="font-mono text-xs text-on-surface-variant whitespace-pre">${ex.output}</code>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function loadExample(input) {
+    document.getElementById('input-area').value = input;
+    document.getElementById('converter').scrollIntoView({ behavior: 'smooth' });
+    setTimeout(runConvert, 400);
+  }
+
+  // Scroll reveal
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+  }, { threshold: 0.1 });
+  document.querySelectorAll('.section-reveal').forEach(el => observer.observe(el));
+
+  buildTransformCards();
+  </script>
+</body>
+</html>

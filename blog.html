@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="shortcut icon" href="coding.png" type="image/x-icon">
+  <title>Devconvert Blog — Shell Scripting & Terminal Command Guides</title>
+  <meta name="description" content="Practical guides on Bash, Zsh, PowerShell, and CMD: fixing common errors, converting folder trees to commands, and shell syntax cheat sheets for developers." />
+  <link rel="canonical" href="https://dev-convert-six.vercel.app/blog.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Devconvert Blog — Shell Scripting & Terminal Command Guides" />
+  <meta property="og:description" content="Practical guides on Bash, Zsh, PowerShell, and CMD for developers." />
+  <meta property="og:url" content="https://dev-convert-six.vercel.app/blog.html" />
+  <meta property="og:image" content="https://dev-convert-six.vercel.app/coding.png" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root { --primary:#9093ff; --secondary:#ddb7ff; }
+    body { background:#0e0e0e; color:#e8e5e4; font-family:'Inter',sans-serif; }
+    .gradient-text { background:linear-gradient(135deg,var(--primary),var(--secondary)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
+    .gradient-bg   { background:linear-gradient(135deg,var(--primary),var(--secondary)); }
+    ::-webkit-scrollbar { width:6px } ::-webkit-scrollbar-thumb { background:#383838; border-radius:3px }
+    .nav-link { transition:color 0.2s; }
+    .post-card { background:#131313; border-radius:0.75rem; transition:transform 0.2s,box-shadow 0.2s; }
+    .post-card:hover { transform:translateY(-3px); box-shadow:0 16px 40px rgba(0,0,0,0.4); }
+    .tag { font-family:'JetBrains Mono',monospace; font-size:0.6rem; font-weight:700; letter-spacing:0.05em; padding:2px 8px; border-radius:9999px; }
+    .prose-block h2 { font-size:1.25rem; font-weight:700; color:#e8e5e4; margin:2rem 0 0.75rem; }
+    .prose-block h3 { font-size:1rem; font-weight:600; color:#ddb7ff; margin:1.5rem 0 0.5rem; }
+    .prose-block p  { color:#acabaa; line-height:1.8; margin-bottom:1rem; font-size:0.93rem; }
+    .prose-block code { font-family:'JetBrains Mono',monospace; font-size:0.8rem; background:#1a1919; color:#9093ff; padding:1px 6px; border-radius:4px; }
+    .prose-block pre { background:#131313; border-radius:0.5rem; padding:1rem 1.25rem; margin:1rem 0; overflow-x:auto; }
+    .prose-block pre code { background:transparent; color:#acabaa; padding:0; }
+    .prose-block ul { list-style:none; padding:0; }
+    .prose-block ul li::before { content:'→ '; color:#9093ff; }
+    .prose-block ul li { color:#acabaa; font-size:0.93rem; line-height:1.8; padding-left:1rem; }
+    .section-reveal { opacity:0; transform:translateY(14px); transition:opacity 0.5s ease,transform 0.5s ease; }
+    .section-reveal.visible { opacity:1; transform:translateY(0); }
+  </style>
+</head>
+<body class="min-h-screen">
+
+  <!-- NAV -->
+  <nav class="border-b sticky top-0 z-50 bg-surface" style="border-color:rgba(72,72,72,0.2);background:#0e0e0e">
+    <div class="max-w-5xl mx-auto px-6 py-4 flex items-center justify-between">
+      <div class="flex items-center gap-8">
+        <a href="index.html" class="font-mono font-bold text-lg tracking-tight gradient-text">Devconvert</a>
+        <div class="hidden md:flex items-center gap-6 text-sm text-gray-400">
+          <a href="index.html"   class="nav-link hover:text-white">Home</a>
+          <a href="blog.html"    class="nav-link text-white font-medium">Blog</a>
+          <a href="about.html"   class="nav-link hover:text-white">About</a>
+          <a href="contact.html" class="nav-link hover:text-white">Contact</a>
+        </div>
+      </div>
+      <button class="text-sm text-gray-400 hover:text-white transition-colors font-medium">Sign In</button>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <section class="max-w-5xl mx-auto px-6 pt-14 pb-8">
+    <p class="font-mono text-xs text-gray-500 tracking-widest mb-3">DEVCONVERT BLOG</p>
+    <h1 class="font-bold text-4xl md:text-5xl tracking-tight text-white leading-tight mb-4">
+      Shell insights &<br><span class="gradient-text">developer guides</span>
+    </h1>
+    <p class="text-gray-400 text-base max-w-lg leading-relaxed">Practical articles on terminal commands, cross-platform development, and shell scripting.</p>
+  </section>
+
+  <!-- POSTS GRID -->
+  <section class="max-w-5xl mx-auto px-6 pb-20 section-reveal">
+    <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-5" id="posts-grid"></div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="border-t" style="border-color:rgba(72,72,72,0.2)">
+    <div class="max-w-5xl mx-auto px-6 py-6 flex flex-wrap items-center justify-between gap-4">
+      <div>
+        <p class="font-mono font-bold text-sm gradient-text">Devconvert</p>
+        <p class="text-xs text-gray-500 mt-1">© 2026 Devconvert. Built for developers.</p>
+      </div>
+      <div class="flex flex-wrap gap-5 text-xs text-gray-500">
+        <a href="privacy.html" class="hover:text-white transition-colors">Privacy Policy</a>
+        <a href="terms.html"   class="hover:text-white transition-colors">Terms</a>
+        <a href="contact.html" class="hover:text-white transition-colors">Contact</a>
+        <a href="about.html"   class="hover:text-white transition-colors">About</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+  const POSTS = [
+    {
+      id: 1,
+      slug: 'touch-not-working-in-powershell',
+      tag: 'PowerShell',
+      tagColor: '#ff9d6b',
+      date: 'Dec 12, 2024',
+      readTime: '4 min read',
+      title: "Why `touch` doesn't work in PowerShell",
+      summary: "Every developer who comes from Linux or macOS has hit this wall: you type touch file.js and PowerShell stares back at you blankly. Here's the full story and how to fix it permanently.",
+      body: `
+        <h2>The Problem</h2>
+        <p>On Unix/Linux/macOS, <code>touch</code> is a built-in utility that creates an empty file or updates a file's timestamp. It's so fundamental to the developer workflow that it feels like it should just work everywhere.</p>
+        <p>PowerShell doesn't have a <code>touch</code> command. When you type it, you'll see something like:</p>
+        <pre><code>touch : The term 'touch' is not recognized as the name of a cmdlet...</code></pre>
+
+        <h2>Why Doesn't PowerShell Have touch?</h2>
+        <p>PowerShell was designed from scratch by Microsoft with a completely different philosophy. Instead of short Unix-style commands, it uses <strong>verb-noun</strong> cmdlet names that are explicit and discoverable. The equivalent of <code>touch</code> is <code>New-Item</code>.</p>
+
+        <h2>The Fix: New-Item</h2>
+        <p>To create a single empty file in PowerShell:</p>
+        <pre><code>New-Item -Path "file.js" -ItemType File</code></pre>
+        <p>For multiple files, repeat the command or use a loop:</p>
+        <pre><code>New-Item -Path "index.ts","app.ts","utils.ts" -ItemType File -Force</code></pre>
+
+        <h2>Create a touch Alias (Permanent Fix)</h2>
+        <p>Add this to your PowerShell profile (<code>$PROFILE</code>) to make <code>touch</code> work forever:</p>
+        <pre><code>function touch { param($path) New-Item -Path $path -ItemType File -Force }</code></pre>
+        <p>Open your profile with <code>notepad $PROFILE</code>, paste that function, save and restart your terminal.</p>
+
+        <h2>Use Devconvert</h2>
+        <p>If you have a bunch of <code>touch</code> commands to convert, just paste them into Devconvert and select PowerShell as your target. It handles all the translation automatically.</p>
+      `
+    },
+    {
+      id: 2,
+      slug: 'fix-mkdir-errors-windows',
+      tag: 'Windows',
+      tagColor: '#9093ff',
+      date: 'Dec 8, 2024',
+      readTime: '5 min read',
+      title: "How to fix mkdir errors in Windows",
+      summary: "Windows mkdir behaves differently from its Unix counterpart in subtle but important ways — especially around nested directories. Here's everything you need to know.",
+      body: `
+        <h2>The Core Difference</h2>
+        <p>On Linux/macOS, <code>mkdir -p</code> creates a full directory path including all intermediate directories. On Windows CMD, the <code>-p</code> flag simply doesn't exist.</p>
+
+        <h2>CMD Behaviour</h2>
+        <p>Windows CMD's <code>mkdir</code> (or <code>md</code>) can actually create nested directories without any flag:</p>
+        <pre><code>mkdir app\\api\\v1</code></pre>
+        <p>Note the backslash. Windows uses <code>\\</code> as the path separator, not <code>/</code>. However, modern Windows versions accept forward slashes in many contexts.</p>
+
+        <h2>The "Already Exists" Error</h2>
+        <p>If the directory already exists, CMD throws an error. Prevent this with:</p>
+        <pre><code>if not exist "app\\api\\v1" mkdir "app\\api\\v1"</code></pre>
+        <p>This is the CMD equivalent of <code>mkdir -p</code>. It's verbose but reliable.</p>
+
+        <h2>PowerShell Is Better Here</h2>
+        <p>In PowerShell, use <code>-Force</code> to silently succeed even if the directory exists:</p>
+        <pre><code>New-Item -Path "app/api/v1" -ItemType Directory -Force</code></pre>
+
+        <h2>Common Errors & Solutions</h2>
+        <ul>
+          <li><code>A subdirectory or file already exists</code> → add <code>if not exist</code> guard</li>
+          <li><code>The syntax of the command is incorrect</code> → check for forward slashes in CMD</li>
+          <li><code>Access denied</code> → run your terminal as Administrator</li>
+          <li>Long paths failing → enable long paths in Windows settings or Group Policy</li>
+        </ul>
+
+        <h2>Quick Reference</h2>
+        <pre><code># Bash
+mkdir -p app/api/v1
+
+# PowerShell
+New-Item -Path "app/api/v1" -ItemType Directory -Force
+
+# CMD
+if not exist "app\\api\\v1" mkdir "app\\api\\v1"</code></pre>
+        <p>Need to convert between these automatically? Paste your commands into Devconvert.</p>
+      `
+    },
+    {
+      id: 3,
+      slug: 'bash-vs-powershell-commands',
+      tag: 'Shell',
+      tagColor: '#ddb7ff',
+      date: 'Nov 28, 2024',
+      readTime: '7 min read',
+      title: "Bash vs PowerShell commands explained",
+      summary: "A side-by-side reference for the most common developer commands across Bash and PowerShell — file operations, navigation, and scripting patterns.",
+      body: `
+        <h2>Philosophy Difference</h2>
+        <p>Bash (and zsh) inherited the Unix philosophy: small, composable tools with terse names. PowerShell takes the opposite stance — verbose, self-documenting cmdlet names that follow a strict <strong>Verb-Noun</strong> pattern. Neither is wrong; they're optimized for different audiences.</p>
+
+        <h2>File & Directory Operations</h2>
+        <pre><code># Create directory
+Bash:        mkdir -p src/components
+PowerShell:  New-Item -Path "src/components" -ItemType Directory -Force
+
+# Create file
+Bash:        touch src/index.ts
+PowerShell:  New-Item -Path "src/index.ts" -ItemType File -Force
+
+# Copy
+Bash:        cp source.txt dest.txt
+PowerShell:  Copy-Item source.txt dest.txt
+
+# Move / Rename
+Bash:        mv old.txt new.txt
+PowerShell:  Move-Item old.txt new.txt
+
+# Delete
+Bash:        rm -rf dist/
+PowerShell:  Remove-Item -Path dist/ -Recurse -Force</code></pre>
+
+        <h2>Navigation</h2>
+        <pre><code># Change directory
+Bash:        cd src/components
+PowerShell:  Set-Location src/components  (or cd — it's aliased)
+
+# List files
+Bash:        ls -la
+PowerShell:  Get-ChildItem  (or ls, dir — both aliased)</code></pre>
+
+        <h2>Variables & Output</h2>
+        <pre><code># Set a variable
+Bash:        NAME="world"
+PowerShell:  $NAME = "world"
+
+# Print
+Bash:        echo "Hello $NAME"
+PowerShell:  Write-Host "Hello $NAME"</code></pre>
+
+        <h2>Piping & Chaining</h2>
+        <p>Both shells support piping with <code>|</code>. The key difference is what flows through the pipe: Bash passes <strong>text</strong>, PowerShell passes <strong>objects</strong>.</p>
+        <pre><code># Bash (text)
+ls | grep ".ts"
+
+# PowerShell (objects)
+Get-ChildItem | Where-Object { $_.Name -like "*.ts" }</code></pre>
+
+        <h2>Which Should You Use?</h2>
+        <ul>
+          <li><strong>Linux / macOS CI</strong> → Bash or zsh</li>
+          <li><strong>Windows automation</strong> → PowerShell</li>
+          <li><strong>Cross-platform scripts</strong> → PowerShell 7+ (runs on all platforms)</li>
+          <li><strong>Quick one-liners</strong> → whichever shell is already open</li>
+        </ul>
+      `
+    },
+    {
+      id: 4,
+      slug: 'convert-folder-tree-to-shell-commands',
+      tag: 'Productivity',
+      tagColor: '#89f0c0',
+      date: 'Nov 15, 2024',
+      readTime: '3 min read',
+      title: "Converting folder trees to shell commands",
+      summary: "AI tools and documentation often output folder structures as tree diagrams. Here's how to turn those visual trees into executable shell commands instantly.",
+      body: `
+        <h2>The Problem with Tree Output</h2>
+        <p>When you ask an AI assistant or read a README to scaffold a project, you often get something like this:</p>
+        <pre><code>my-app/
+├── src/
+│   ├── components/
+│   │   └── App.tsx
+│   └── utils/
+│       └── helpers.ts
+├── public/
+└── package.json</code></pre>
+        <p>That's visually clear, but completely non-executable. You can't paste it into a terminal.</p>
+
+        <h2>Manual Conversion is Tedious</h2>
+        <p>For a 10-file project, manually writing out the <code>mkdir</code> and <code>touch</code> commands takes 5–10 minutes and is error-prone. For a 50-file structure, it's a serious time sink.</p>
+
+        <h2>What Devconvert Does</h2>
+        <p>Devconvert automatically recognises the box-drawing characters (<code>│ ├ └ ─</code>) and indentation levels, reconstructs the full paths, and generates the appropriate commands for your target shell.</p>
+        <p>The tree above becomes:</p>
+        <pre><code># PowerShell
+New-Item -Path "my-app/src/components" -ItemType Directory -Force
+New-Item -Path "my-app/src/utils" -ItemType Directory -Force
+New-Item -Path "my-app/public" -ItemType Directory -Force
+New-Item -Path "my-app/src/components/App.tsx" -ItemType File -Force
+New-Item -Path "my-app/src/utils/helpers.ts" -ItemType File -Force
+New-Item -Path "my-app/package.json" -ItemType File -Force</code></pre>
+
+        <h2>Tips for Best Results</h2>
+        <ul>
+          <li>Include the root folder name in the tree for accurate full paths</li>
+          <li>Files are detected by their extension (e.g. <code>.ts</code>, <code>.json</code>)</li>
+          <li>Folders without extensions are treated as directories</li>
+          <li>Works with both box-drawing and plain indented trees</li>
+        </ul>
+      `
+    },
+    {
+      id: 5,
+      slug: 'bash-vs-zsh-differences',
+      tag: 'zsh',
+      tagColor: '#ff6b6b',
+      date: 'Nov 3, 2024',
+      readTime: '4 min read',
+      title: "Bash vs zsh: What's actually different?",
+      summary: "zsh is Bash-compatible but with a richer feature set. For most commands, they're interchangeable — but there are important differences worth knowing.",
+      body: `
+        <h2>The Short Answer</h2>
+        <p>For the commands Devconvert converts (mkdir, touch, cd), Bash and zsh behave identically. You can safely use either output. The differences show up in scripting, completion, and interactive features.</p>
+
+        <h2>Key Differences</h2>
+        <h3>1. Default Shell on macOS</h3>
+        <p>Since macOS Catalina (2019), zsh is the default shell. If you're on a Mac and haven't changed your shell, you're using zsh — which means most Bash scripts still work without modification.</p>
+
+        <h3>2. Array Indexing</h3>
+        <p>This is a classic gotcha. Bash arrays start at index <code>0</code>, zsh arrays start at index <code>1</code>.</p>
+        <pre><code>arr=(a b c)
+echo \${arr[1]}   # Bash: "a" | zsh: "b"</code></pre>
+
+        <h3>3. Glob Patterns</h3>
+        <p>zsh supports extended glob patterns by default that require <code>extglob</code> to be enabled in Bash:</p>
+        <pre><code># zsh (works out of the box)
+ls **/*.ts   # recursive glob
+
+# Bash (needs: shopt -s globstar first)
+ls **/*.ts</code></pre>
+
+        <h3>4. Variable Handling</h3>
+        <p>zsh is stricter about unset variables by default. Scripts written for Bash sometimes fail in zsh with "parameter not set" errors.</p>
+
+        <h2>For Devconvert Purposes</h2>
+        <p>When you select "zsh" as your target, the output is functionally identical to Bash output for directory and file operations. The comment at the bottom will say "Generated by Devconvert (zsh)" to help you track which output you're using.</p>
+      `
+    },
+  ];
+
+  function renderCards() {
+    document.getElementById('posts-grid').innerHTML = POSTS.map(post => `
+      <a href="blog/${post.slug}.html" class="post-card p-6 block">
+        <div class="flex items-center justify-between mb-4">
+          <span class="tag" style="background:${post.tagColor}22;color:${post.tagColor}">${post.tag}</span>
+          <span class="text-xs text-gray-500 font-mono">${post.readTime}</span>
+        </div>
+        <h2 class="font-semibold text-base text-white leading-snug mb-2">${post.title}</h2>
+        <p class="text-sm text-gray-400 leading-relaxed line-clamp-3 mb-4">${post.summary}</p>
+        <div class="flex items-center justify-between">
+          <span class="text-xs text-gray-600 font-mono">${post.date}</span>
+          <span class="text-xs gradient-text font-medium">Read more →</span>
+        </div>
+      </a>
+    `).join('');
+  }
+
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+  }, { threshold: 0.1 });
+  document.querySelectorAll('.section-reveal').forEach(el => observer.observe(el));
+
+  renderCards();
+  </script>
+</body>
+</html>

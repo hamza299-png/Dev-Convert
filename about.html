@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="shortcut icon" href="coding.png" type="image/x-icon">
+  <title>About Devconvert — Why We Built a Shell Command Converter</title>
+  <meta name="description" content="Learn why Devconvert exists: a free tool that converts commands between Bash, Zsh, PowerShell, and CMD so you never lose time to shell syntax differences again." />
+  <link rel="canonical" href="https://dev-convert-six.vercel.app/about.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="About Devconvert — Why We Built a Shell Command Converter" />
+  <meta property="og:description" content="Learn why Devconvert exists: a free tool that converts commands between Bash, Zsh, PowerShell, and CMD." />
+  <meta property="og:url" content="https://dev-convert-six.vercel.app/about.html" />
+  <meta property="og:image" content="https://dev-convert-six.vercel.app/coding.png" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root{--primary:#9093ff;--secondary:#ddb7ff}
+    body{background:#0e0e0e;color:#e8e5e4;font-family:'Inter',sans-serif}
+    .gradient-text{background:linear-gradient(135deg,var(--primary),var(--secondary));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+    .gradient-bg{background:linear-gradient(135deg,var(--primary),var(--secondary))}
+    ::-webkit-scrollbar{width:6px}::-webkit-scrollbar-thumb{background:#383838;border-radius:3px}
+    .card{background:#131313;border-radius:0.75rem}
+    .section-reveal{opacity:0;transform:translateY(14px);transition:opacity 0.5s ease,transform 0.5s ease}
+    .section-reveal.visible{opacity:1;transform:translateY(0)}
+    .feature-icon{width:2.5rem;height:2.5rem;border-radius:0.5rem;display:flex;align-items:center;justify-content:center;background:rgba(144,147,255,0.1)}
+  </style>
+</head>
+<body class="min-h-screen">
+
+  <nav class="border-b sticky top-0 z-50" style="border-color:rgba(72,72,72,0.2);background:#0e0e0e">
+    <div class="max-w-5xl mx-auto px-6 py-4 flex items-center justify-between">
+      <div class="flex items-center gap-8">
+        <a href="index.html" class="font-mono font-bold text-lg tracking-tight gradient-text">Devconvert</a>
+        <div class="hidden md:flex items-center gap-6 text-sm text-gray-400">
+          <a href="index.html"   class="hover:text-white transition-colors">Home</a>
+          <a href="blog.html"    class="hover:text-white transition-colors">Blog</a>
+          <a href="about.html"   class="text-white font-medium">About</a>
+          <a href="contact.html" class="hover:text-white transition-colors">Contact</a>
+        </div>
+      </div>
+      <button class="text-sm text-gray-400 hover:text-white transition-colors font-medium">Sign In</button>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <section class="max-w-3xl mx-auto px-6 pt-16 pb-10 text-center section-reveal">
+    <p class="font-mono text-xs text-gray-500 tracking-widest mb-3">ABOUT DEVCONVERT</p>
+    <h1 class="font-bold text-4xl md:text-5xl tracking-tight text-white mb-5">
+      Built for developers<br><span class="gradient-text">who switch shells</span>
+    </h1>
+    <p class="text-gray-400 text-base leading-relaxed max-w-xl mx-auto">
+      Devconvert started from a simple frustration: copying commands from documentation into a different OS and having them silently fail. We built the tool we wished existed.
+    </p>
+  </section>
+
+  <!-- STORY -->
+  <section class="max-w-3xl mx-auto px-6 pb-16 section-reveal">
+    <div class="card p-8 mb-6">
+      <h2 class="font-semibold text-xl text-white mb-4">The Problem We Solve</h2>
+      <p class="text-gray-400 leading-relaxed mb-4">Every developer has encountered the wall: a tutorial written for macOS, a CI pipeline expecting Bash, a colleague sending PowerShell snippets you don't understand, or an AI tool generating commands for the wrong shell.</p>
+      <p class="text-gray-400 leading-relaxed mb-4">The differences between <code class="font-mono text-xs bg-surface-high px-1.5 py-0.5 rounded text-purple-300" style="background:#1a1919">mkdir -p</code> and <code class="font-mono text-xs px-1.5 py-0.5 rounded text-purple-300" style="background:#1a1919">New-Item -ItemType Directory -Force</code> are trivial once you know them — but looking them up every time is a constant context switch that breaks your flow.</p>
+      <p class="text-gray-400 leading-relaxed">Devconvert handles the translation automatically. Paste anything — commands, tree structures, mixed AI output — and get back clean, working commands for your target shell.</p>
+    </div>
+
+    <!-- Features -->
+    <div class="grid md:grid-cols-2 gap-4 mb-6">
+      <div class="card p-6">
+        <div class="feature-icon mb-3">
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M2 9h14M9 2v14" stroke="#9093ff" stroke-width="1.5" stroke-linecap="round"/></svg>
+        </div>
+        <h3 class="font-semibold text-white mb-2">Smart Detection</h3>
+        <p class="text-sm text-gray-400 leading-relaxed">Automatically identifies whether your input is a bash script, tree structure, PowerShell snippet, CMD batch, or messy mixed content.</p>
+      </div>
+      <div class="card p-6">
+        <div class="feature-icon mb-3">
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M3 5h12M3 9h8M3 13h5" stroke="#9093ff" stroke-width="1.5" stroke-linecap="round"/></svg>
+        </div>
+        <h3 class="font-semibold text-white mb-2">All Major Shells</h3>
+        <p class="text-sm text-gray-400 leading-relaxed">Converts between PowerShell, CMD, Bash, and zsh. Handles brace expansion, nested directories, multi-file operations, and passthrough commands.</p>
+      </div>
+      <div class="card p-6">
+        <div class="feature-icon mb-3">
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M9 2L2 7v9h5v-5h4v5h5V7L9 2z" stroke="#9093ff" stroke-width="1.5" stroke-linejoin="round"/></svg>
+        </div>
+        <h3 class="font-semibold text-white mb-2">Tree Parser</h3>
+        <p class="text-sm text-gray-400 leading-relaxed">Parses visual tree structures (both box-drawing and indented) into executable mkdir and touch commands — perfect for AI-generated scaffolding.</p>
+      </div>
+      <div class="card p-6">
+        <div class="feature-icon mb-3">
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><circle cx="9" cy="9" r="7" stroke="#9093ff" stroke-width="1.5"/><path d="M9 6v3l2 2" stroke="#9093ff" stroke-width="1.5" stroke-linecap="round"/></svg>
+        </div>
+        <h3 class="font-semibold text-white mb-2">Zero Setup</h3>
+        <p class="text-sm text-gray-400 leading-relaxed">No account required, no install, no configuration. Paste, select target, convert. Every conversion happens locally in your browser.</p>
+      </div>
+    </div>
+
+    <!-- Tech stack note -->
+    <div class="card p-6" style="border:1px solid rgba(144,147,255,0.12)">
+      <p class="font-mono text-xs text-gray-500 tracking-widest mb-3">UNDER THE HOOD</p>
+      <p class="text-sm text-gray-400 leading-relaxed">Devconvert is a pure client-side application — HTML, Tailwind CSS, and vanilla JavaScript. No server, no data collection, no telemetry. Your commands never leave your browser. The parser is built with multiple heuristic layers: explicit command matching, box-drawing character detection, indentation-depth analysis, and intelligent fallback strategies that ensure something useful always comes out, even from messy input.</p>
+    </div>
+  </section>
+
+  <footer class="border-t" style="border-color:rgba(72,72,72,0.2)">
+    <div class="max-w-5xl mx-auto px-6 py-6 flex flex-wrap items-center justify-between gap-4">
+      <div>
+        <p class="font-mono font-bold text-sm gradient-text">Devconvert</p>
+        <p class="text-xs text-gray-500 mt-1">© 2026 Devconvert. Built for developers.</p>
+      </div>
+      <div class="flex flex-wrap gap-5 text-xs text-gray-500">
+        <a href="privacy.html" class="hover:text-white transition-colors">Privacy Policy</a>
+        <a href="terms.html"   class="hover:text-white transition-colors">Terms</a>
+        <a href="contact.html" class="hover:text-white transition-colors">Contact</a>
+        <a href="blog.html"    class="hover:text-white transition-colors">Blog</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+    }, { threshold: 0.1 });
+    document.querySelectorAll('.section-reveal').forEach(el => observer.observe(el));
+  </script>
+</body>
+</html>
